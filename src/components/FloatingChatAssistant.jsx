@@ -171,71 +171,68 @@ export default function FloatingChatAssistant() {
       {!isOpen && (
         <button
           onClick={() => setIsOpen(true)}
-          className="group relative flex items-center justify-center w-14 h-14 rounded-full bg-gradient-to-tr from-indigo-600 via-purple-600 to-pink-500 text-white shadow-2xl shadow-indigo-500/40 hover:scale-105 active:scale-95 transition-all duration-300 border border-white/20 cursor-pointer"
-          aria-label="Open AI Scheme Assistant"
+          className="group relative flex items-center justify-center w-13 h-13 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-indigo-600/30 hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
+          aria-label="Open Scheme Assistant"
         >
-          <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5">
+          <span className="absolute top-0 right-0 flex h-3 w-3">
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-emerald-500 border-2 border-slate-900"></span>
+            <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500 border-2 border-white"></span>
           </span>
-          <MessageSquare className="w-6 h-6 group-hover:scale-110 transition-transform duration-200" />
+          <MessageSquare className="w-5 h-5" />
         </button>
       )}
 
       {isOpen && (
-        <div className="w-[92vw] sm:w-[420px] h-[580px] max-h-[85vh] glass-card rounded-2xl border border-slate-700/80 bg-slate-950/95 backdrop-blur-2xl shadow-2xl shadow-black/80 flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-5 duration-200">
-          <div className="flex items-center justify-between px-4 py-3.5 border-b border-slate-800 bg-slate-900/80">
+        <div className="w-[92vw] sm:w-[400px] h-[540px] max-h-[85vh] bg-white rounded-2xl border border-slate-200 shadow-2xl flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-5 duration-200">
+          <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100 bg-slate-50/80">
             <div className="flex items-center space-x-2.5">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 to-purple-600 flex items-center justify-center shadow-md shadow-indigo-500/20">
-                <Bot className="w-5 h-5 text-white" />
+              <div className="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center text-white shadow-xs">
+                <Bot className="w-4 h-4" />
               </div>
               <div>
                 <div className="flex items-center space-x-1.5">
-                  <span className="font-bold text-sm text-white font-outfit">Scheme Finder AI</span>
-                  <span className="text-[10px] bg-indigo-500/20 text-indigo-300 px-1.5 py-0.5 rounded font-medium border border-indigo-500/30">
-                    Gemini Flash
+                  <span className="font-bold text-xs sm:text-sm text-slate-900 font-outfit">Scheme Assistant</span>
+                  <span className="text-[10px] bg-indigo-50 text-indigo-700 px-1.5 py-0.5 rounded font-semibold border border-indigo-100">
+                    Live
                   </span>
                 </div>
-                <div className="flex items-center space-x-1">
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                  <span className="text-[11px] text-slate-400">4,764+ Schemes Live</span>
-                </div>
+                <p className="text-[11px] text-slate-500">4,764+ Government Schemes</p>
               </div>
             </div>
             <div className="flex items-center space-x-1 text-slate-400">
               <button
                 onClick={clearChat}
-                className="p-1.5 hover:text-slate-200 hover:bg-slate-800 rounded-lg transition cursor-pointer"
+                className="p-1 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition cursor-pointer"
                 title="Clear Chat"
               >
-                <RefreshCw className="w-4 h-4" />
+                <RefreshCw className="w-3.5 h-3.5" />
               </button>
               <button
                 onClick={() => setIsOpen(false)}
-                className="p-1.5 hover:text-white hover:bg-slate-800 rounded-lg transition cursor-pointer"
+                className="p-1 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition cursor-pointer"
                 title="Minimize Chat"
               >
-                <Minimize2 className="w-4 h-4" />
+                <Minimize2 className="w-3.5 h-3.5" />
               </button>
             </div>
           </div>
 
-          <div className="flex-1 overflow-y-auto p-4 space-y-3.5 scrollbar-thin scrollbar-thumb-slate-800">
+          <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50/50">
             {messages.map((m) => (
               <div
                 key={m.id}
-                className={`flex gap-2.5 ${m.sender === 'user' ? 'justify-end' : 'justify-start'}`}
+                className={`flex gap-2 ${m.sender === 'user' ? 'justify-end' : 'justify-start'}`}
               >
                 {m.sender === 'bot' && (
-                  <div className="w-7 h-7 rounded-lg bg-indigo-600/30 border border-indigo-500/30 flex items-center justify-center flex-shrink-0 mt-0.5">
-                    <Sparkles className="w-4 h-4 text-indigo-400" />
+                  <div className="w-6 h-6 rounded-md bg-indigo-50 border border-indigo-100 flex items-center justify-center flex-shrink-0 mt-0.5 text-indigo-600">
+                    <Sparkles className="w-3.5 h-3.5" />
                   </div>
                 )}
                 <div
-                  className={`text-sm px-3.5 py-2.5 rounded-2xl max-w-[82%] shadow-sm ${
+                  className={`text-xs sm:text-sm px-3.5 py-2.5 rounded-2xl max-w-[85%] shadow-2xs leading-relaxed ${
                     m.sender === 'user'
-                      ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-tr-none'
-                      : 'bg-slate-900/90 text-slate-200 border border-slate-800/90 rounded-tl-none'
+                      ? 'bg-indigo-600 text-white rounded-tr-xs'
+                      : 'bg-white text-slate-800 border border-slate-200 rounded-tl-xs'
                   }`}
                 >
                   {m.sender === 'user' ? (
@@ -248,63 +245,51 @@ export default function FloatingChatAssistant() {
             ))}
 
             {loading && (
-              <div className="flex gap-2.5 justify-start items-center text-slate-400 text-xs py-1">
-                <div className="w-7 h-7 rounded-lg bg-indigo-600/30 border border-indigo-500/30 flex items-center justify-center flex-shrink-0">
-                  <Loader2 className="w-4 h-4 text-indigo-400 animate-spin" />
+              <div className="flex gap-2 items-center text-slate-400 text-xs py-1">
+                <div className="w-6 h-6 rounded-md bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600">
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
                 </div>
-                <div className="bg-slate-900/90 border border-slate-800 px-3.5 py-2 rounded-2xl text-slate-300 text-xs flex items-center space-x-2">
-                  <span className="animate-pulse">Searching schemes & analyzing eligibility...</span>
-                </div>
+                <span className="text-slate-500 font-medium">Finding accurate government rules…</span>
               </div>
             )}
 
+            {errorMsg && (
+              <div className="p-2.5 bg-rose-50 border border-rose-200 rounded-lg text-rose-700 text-xs">
+                {errorMsg}
+              </div>
+            )}
             <div ref={messagesEndRef} />
           </div>
 
-          {messages.length <= 2 && !loading && (
-            <div className="px-4 py-2 border-t border-slate-900 bg-slate-950/60">
-              <p className="text-[11px] text-slate-400 mb-1.5 font-medium">💡 Quick Questions:</p>
-              <div className="flex flex-wrap gap-1.5">
-                {SUGGESTED_PROMPTS.map((p, idx) => (
-                  <button
-                    key={idx}
-                    onClick={() => handleSend(p)}
-                    className="text-[11px] bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-indigo-300 border border-slate-800 px-2.5 py-1 rounded-full transition cursor-pointer"
-                  >
-                    {p}
-                  </button>
-                ))}
-              </div>
+          {messages.length <= 2 && (
+            <div className="px-3 py-2 bg-white border-t border-slate-100 flex flex-wrap gap-1.5">
+              {SUGGESTED_PROMPTS.map((prompt) => (
+                <button
+                  key={prompt}
+                  onClick={() => handleSend(prompt)}
+                  className="text-[11px] font-medium bg-slate-50 hover:bg-indigo-50 hover:text-indigo-600 hover:border-indigo-200 text-slate-600 px-2.5 py-1 rounded-md border border-slate-200 transition cursor-pointer"
+                >
+                  {prompt}
+                </button>
+              ))}
             </div>
           )}
 
-          {errorMsg && (
-            <div className="px-4 py-1.5 bg-red-950/80 border-t border-red-800/60 text-red-300 text-xs text-center">
-              {errorMsg}
-            </div>
-          )}
-
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              handleSend();
-            }}
-            className="p-3 border-t border-slate-800/80 bg-slate-900/90 flex items-center gap-2"
-          >
+          <form onSubmit={(e) => { e.preventDefault(); handleSend(); }} className="p-2.5 bg-white border-t border-slate-200 flex items-center gap-2">
             <input
               ref={inputRef}
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask about any scheme, age, or state..."
-              className="flex-1 bg-slate-950/90 text-white placeholder-slate-500 text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-slate-800 focus:outline-none focus:border-indigo-500 transition"
+              placeholder="Ask about subsidies, eligibility, state schemes..."
+              className="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-indigo-600 focus:bg-white transition"
               disabled={loading}
             />
             <button
               type="submit"
               disabled={!input.trim() || loading}
-              className="p-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white disabled:opacity-40 disabled:cursor-not-allowed hover:brightness-110 active:scale-95 transition cursor-pointer"
-              aria-label="Send message"
+              className="p-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white disabled:opacity-40 transition cursor-pointer shadow-xs"
+              title="Send"
             >
               <Send className="w-4 h-4" />
             </button>
@@ -314,4 +299,3 @@ export default function FloatingChatAssistant() {
     </div>
   );
 }
-

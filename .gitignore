@@ -1,9 +1,18 @@
-node_modules
-dist
+# Large dataset files
+myscheme_complete.json
+schemes.db
+
+# SQLite temporary files
+schemes.db-shm
+schemes.db-wal
+
+# Dependencies
+node_modules/
+
+# Build files
+dist/
+# Environment secrets
 .env
 .env.*
+!.env.example
 server/.env
-*.env
-*.db-shm
-*.db-wal
-.DS_Store

@@ -95,164 +95,239 @@ export default function Profile() {
     } else {
       setLikedSchemes([...likedSchemes, slug]);
     }
-  };
-
-  return (
-    <section className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <h1 className="text-3xl font-bold text-white font-outfit mb-4 text-center">My Profile</h1>
-      <p className="text-sm text-slate-300 mb-4 text-center">Save your details once to get personalized scheme matches faster.</p>
-      <div className="flex items-center justify-center mb-4">
-        <span className="text-sm text-slate-400">Profile {completedFields} of 7 fields filled ({completionPercent}%)</span>
-        <div className="w-32 bg-slate-800 rounded-full h-2 ml-4 overflow-hidden">
-          <div className="bg-indigo-500 h-full" style={{ width: `${completionPercent}%` }}></div>
-        </div>
-      </div>
+  };  return (
+    <div className="max-w-5xl mx-auto p-4 sm:p-6 lg:p-8 min-h-screen bg-slate-50 text-slate-900">
+      {/* Toast Notification */}
       {showToast && (
-        <div className="toast fixed top-4 right-4 bg-green-600 text-white px-4 py-2 rounded shadow-lg flex items-center space-x-2 animate-fade-in">
-          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
-          <span>Profile saved!</span>
+        <div className="fixed top-20 right-6 z-50 bg-slate-900 text-white px-4 py-2.5 rounded-lg shadow-lg text-xs font-semibold flex items-center gap-2 animate-fade-in">
+          <span>✓ Profile saved successfully!</span>
         </div>
       )}
-      {/* Profile Form */}
-      <div className="profile-section glass-card p-6">
-        <h2 className="text-2xl font-semibold text-white mb-4">My Information</h2>
-        <form onSubmit={handleSubmit} className="space-y-6">
-          {/* Personal Details */}
-          <h3 className="text-xl font-medium text-white mb-2">Personal Details</h3>
-          <div className="space-y-4">
-            <div>
-              <label htmlFor="name" className="block text-sm font-medium text-slate-300 mb-1">Name *</label>
-              <input type="text" name="name" id="name" className="w-full glass-input px-3 py-2 rounded text-white bg-transparent" value={form.name} onChange={handleChange} required />
-            </div>
-            <div>
-              <label htmlFor="age" className="block text-sm font-medium text-slate-300 mb-1">Age</label>
-              <input type="number" name="age" id="age" className="w-full glass-input px-3 py-2 rounded text-white bg-transparent" value={form.age} onChange={handleChange} />
-            </div>
-            <div>
-              <label htmlFor="gender" className="block text-sm font-medium text-slate-300 mb-1">Gender</label>
-              <select name="gender" id="gender" className="w-full glass-input px-3 py-2 rounded text-white bg-transparent" value={form.gender} onChange={handleChange}>
-                <option value="">Select gender</option>
-                <option value="Male">Male</option>
-                <option value="Female">Female</option>
-                <option value="Other/Prefer not to say">Other/Prefer not to say</option>
-              </select>
-            </div>
-          </div>
-          <hr className="border-slate-800 my-6" />
-          {/* Location & Category */}
-          <h3 className="text-xl font-medium text-white mb-2">Location & Category</h3>
-          <div className="space-y-4">
-            <div>
-              <label htmlFor="state" className="block text-sm font-medium text-slate-300 mb-1">State *</label>
-              <select name="state" id="state" className="w-full glass-input px-3 py-2 rounded text-white bg-transparent" value={form.state} onChange={handleChange} required>
-                <option value="">Select state</option>
-                <option value="Andhra Pradesh">Andhra Pradesh</option>
-                <option value="Arunachal Pradesh">Arunachal Pradesh</option>
-                <option value="Assam">Assam</option>
-                <option value="Bihar">Bihar</option>
-                <option value="Chhattisgarh">Chhattisgarh</option>
-                <option value="Delhi">Delhi</option>
-                <option value="Goa">Goa</option>
-                <option value="Gujarat">Gujarat</option>
-                <option value="Haryana">Haryana</option>
-                <option value="Himachal Pradesh">Himachal Pradesh</option>
-                <option value="Jharkhand">Jharkhand</option>
-                <option value="Karnataka">Karnataka</option>
-                <option value="Kerala">Kerala</option>
-                <option value="Madhya Pradesh">Madhya Pradesh</option>
-                <option value="Maharashtra">Maharashtra</option>
-                <option value="Manipur">Manipur</option>
-                <option value="Meghalaya">Meghalaya</option>
-                <option value="Mizoram">Mizoram</option>
-                <option value="Nagaland">Nagaland</option>
-                <option value="Odisha">Odisha</option>
-                <option value="Punjab">Punjab</option>
-                <option value="Rajasthan">Rajasthan</option>
-                <option value="Sikkim">Sikkim</option>
-                <option value="Tamil Nadu">Tamil Nadu</option>
-                <option value="Telangana">Telangana</option>
-                <option value="Tripura">Tripura</option>
-                <option value="Uttar Pradesh">Uttar Pradesh</option>
-                <option value="Uttarakhand">Uttarakhand</option>
-                <option value="West Bengal">West Bengal</option>
-                <option value="Other">Other</option>
-              </select>
-            </div>
-            <div>
-              <label htmlFor="category" className="block text-sm font-medium text-slate-300 mb-1">Category</label>
-              <select name="category" id="category" className="w-full glass-input px-3 py-2 rounded text-white bg-transparent" value={form.category} onChange={handleChange}>
-                <option value="">Select category</option>
-                <option value="General">General</option>
-                <option value="SC">SC</option>
-                <option value="ST">ST</option>
-                <option value="OBC">OBC</option>
-                <option value="EWS">EWS</option>
-                <option value="Other">Other</option>
-              </select>
-            </div>
-          </div>
-          <hr className="border-slate-800 my-6" />
-          {/* Work & Income */}
-          <h3 className="text-xl font-medium text-white mb-2">Work & Income</h3>
-          <div className="space-y-4">
-            <div>
-              <label htmlFor="occupation" className="block text-sm font-medium text-slate-300 mb-1">Occupation</label>
-              <select name="occupation" id="occupation" className="w-full glass-input px-3 py-2 rounded text-white bg-transparent" value={form.occupation} onChange={handleChange}>
-                <option value="">Select occupation</option>
-                <option value="Student">Student</option>
-                <option value="Salaried">Salaried</option>
-                <option value="Self-Employed/Business">Self-Employed/Business</option>
-                <option value="Farmer">Farmer</option>
-                <option value="Unemployed">Unemployed</option>
-                <option value="Retired">Retired</option>
-                <option value="Other">Other</option>
-              </select>
-            </div>
-            <div>
-              <label htmlFor="income" className="block text-sm font-medium text-slate-300 mb-1">Annual Income</label>
-              <select name="income" id="income" className="w-full glass-input px-3 py-2 rounded text-white bg-transparent" value={form.income} onChange={handleChange}>
-                <option value="">Select income bracket</option>
-                <option value="No Income / Not Earning">No Income / Not Earning</option>
-                <option value="Below ₹1 Lakh">Below ₹1 Lakh</option>
-                <option value="₹1-3 Lakh">₹1-3 Lakh</option>
-                <option value="₹3-5 Lakh">₹3-5 Lakh</option>
-                <option value="5-10 Lakh">₹5-10 Lakh</option>
-                <option value="Above ₹10 Lakh">Above ₹10 Lakh</option>
-              </select>
-            </div>
-          </div>
-          {validationError && <p className="text-red-400">{validationError}</p>}
-          <button type="submit" className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded">Save</button>
-        </form>
+
+      {/* Header */}
+      <div className="mb-6">
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 font-outfit mb-1">
+          My Saved Profile
+        </h1>
+        <p className="text-xs sm:text-sm text-slate-600">
+          Save your citizen profile once to automatically populate filters and check eligibility.
+        </p>
       </div>
-        {/* Liked Schemes Section */}
-        <div className="profile-section glass-card p-6 mt-8">
-          <h2 className="text-2xl font-semibold text-white mb-4">Liked Schemes</h2>
-          {likedDetails.length ? (
-            <div className="flex flex-nowrap space-x-4 overflow-x-auto py-2 w-full">
-              {likedDetails.map((scheme) => (
-                <div key={scheme.slug} className="relative flex-none w-80">
-                  <SchemeCard scheme={scheme} />
-                  <button onClick={() => toggleLike(scheme.slug)} className={`absolute top-2 right-2 heart-btn ${likedSchemes.includes(scheme.slug) ? 'liked' : ''}`} aria-label={likedSchemes.includes(scheme.slug) ? 'Unlike' : 'Love'}><Heart className="w-5 h-5"/></button>
-                </div>
-              ))}
-            </div>
-          ) : (<p className="text-slate-400">No liked schemes.</p>)}
+
+      {/* Completion Meter */}
+      <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-2xs mb-6">
+        <div className="flex items-center justify-between mb-2">
+          <span className="text-xs font-semibold text-slate-700">Profile Completion ({completedFields}/7 fields)</span>
+          <span className="text-xs font-bold text-indigo-600">{completionPercent}%</span>
         </div>
-        {/* Recently Viewed Section */}
-        <div className="profile-section glass-card p-6 mt-8">
-          <h2 className="text-2xl font-semibold text-white mb-4">Recently Viewed</h2>
-          {recentDetails.length ? (
-            <div className="flex space-x-4 overflow-x-auto py-2">
-              {recentDetails.map((scheme) => (
-                <div key={scheme.slug} className="relative flex-none w-80">
-                  <SchemeCard scheme={scheme} />
-                  <button onClick={() => toggleLike(scheme.slug)} className={`absolute top-2 right-2 heart-btn ${likedSchemes.includes(scheme.slug) ? 'liked' : ''}`} aria-label={likedSchemes.includes(scheme.slug) ? 'Unlike' : 'Love'}><Heart className="w-5 h-5"/></button>
-                </div>
-              ))}
-            </div>
-          ) : (<p className="text-slate-400">No recently viewed schemes.</p>)}
+        <div className="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+          <div
+            className="bg-indigo-600 h-2 rounded-full transition-all duration-300"
+            style={{ width: `${completionPercent}%` }}
+          />
         </div>
-    </section>
+      </div>
+
+      {/* Profile Form */}
+      <form onSubmit={handleSubmit} className="bg-white rounded-xl border border-slate-200 p-6 shadow-2xs space-y-4 mb-8">
+        <h2 className="text-base font-bold text-slate-900 font-outfit border-b border-slate-100 pb-2">
+          Personal Information
+        </h2>
+
+        {validationError && (
+          <p className="text-red-600 text-xs font-semibold">{validationError}</p>
+        )}
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label htmlFor="name" className="block text-xs font-semibold text-slate-700 mb-1">Name *</label>
+            <input
+              type="text"
+              name="name"
+              id="name"
+              placeholder="e.g. Ramesh Kumar"
+              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-indigo-600 focus:bg-white transition"
+              value={form.name}
+              onChange={handleChange}
+              required
+            />
+          </div>
+
+          <div>
+            <label htmlFor="age" className="block text-xs font-semibold text-slate-700 mb-1">Age</label>
+            <input
+              type="number"
+              name="age"
+              id="age"
+              placeholder="e.g. 25"
+              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-indigo-600 focus:bg-white transition"
+              value={form.age}
+              onChange={handleChange}
+            />
+          </div>
+
+          <div>
+            <label htmlFor="gender" className="block text-xs font-semibold text-slate-700 mb-1">Gender</label>
+            <select
+              name="gender"
+              id="gender"
+              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-indigo-600 focus:bg-white transition cursor-pointer"
+              value={form.gender}
+              onChange={handleChange}
+            >
+              <option value="">Select gender</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Other/Prefer not to say">Other/Prefer not to say</option>
+            </select>
+          </div>
+
+          <div>
+            <label htmlFor="state" className="block text-xs font-semibold text-slate-700 mb-1">State / UT *</label>
+            <select
+              name="state"
+              id="state"
+              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-indigo-600 focus:bg-white transition cursor-pointer"
+              value={form.state}
+              onChange={handleChange}
+              required
+            >
+              <option value="">Select state</option>
+              <option value="Andhra Pradesh">Andhra Pradesh</option>
+              <option value="Arunachal Pradesh">Arunachal Pradesh</option>
+              <option value="Assam">Assam</option>
+              <option value="Bihar">Bihar</option>
+              <option value="Chhattisgarh">Chhattisgarh</option>
+              <option value="Delhi">Delhi</option>
+              <option value="Goa">Goa</option>
+              <option value="Gujarat">Gujarat</option>
+              <option value="Haryana">Haryana</option>
+              <option value="Himachal Pradesh">Himachal Pradesh</option>
+              <option value="Jharkhand">Jharkhand</option>
+              <option value="Karnataka">Karnataka</option>
+              <option value="Kerala">Kerala</option>
+              <option value="Madhya Pradesh">Madhya Pradesh</option>
+              <option value="Maharashtra">Maharashtra</option>
+              <option value="Manipur">Manipur</option>
+              <option value="Meghalaya">Meghalaya</option>
+              <option value="Mizoram">Mizoram</option>
+              <option value="Nagaland">Nagaland</option>
+              <option value="Odisha">Odisha</option>
+              <option value="Punjab">Punjab</option>
+              <option value="Rajasthan">Rajasthan</option>
+              <option value="Sikkim">Sikkim</option>
+              <option value="Tamil Nadu">Tamil Nadu</option>
+              <option value="Telangana">Telangana</option>
+              <option value="Tripura">Tripura</option>
+              <option value="Uttar Pradesh">Uttar Pradesh</option>
+              <option value="Uttarakhand">Uttarakhand</option>
+              <option value="West Bengal">West Bengal</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+
+          <div>
+            <label htmlFor="category" className="block text-xs font-semibold text-slate-700 mb-1">Category</label>
+            <select
+              name="category"
+              id="category"
+              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-indigo-600 focus:bg-white transition cursor-pointer"
+              value={form.category}
+              onChange={handleChange}
+            >
+              <option value="">Select category</option>
+              <option value="General">General</option>
+              <option value="OBC">OBC</option>
+              <option value="SC">SC</option>
+              <option value="ST">ST</option>
+              <option value="Minority">Minority</option>
+              <option value="EWS">EWS</option>
+            </select>
+          </div>
+
+          <div>
+            <label htmlFor="occupation" className="block text-xs font-semibold text-slate-700 mb-1">Occupation</label>
+            <select
+              name="occupation"
+              id="occupation"
+              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-indigo-600 focus:bg-white transition cursor-pointer"
+              value={form.occupation}
+              onChange={handleChange}
+            >
+              <option value="">Select occupation</option>
+              <option value="Student">Student</option>
+              <option value="Farmer">Farmer</option>
+              <option value="Self-Employed/Business">Self-Employed / Business</option>
+              <option value="Salaried">Salaried</option>
+              <option value="Unemployed">Unemployed</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+
+          <div>
+            <label htmlFor="income" className="block text-xs font-semibold text-slate-700 mb-1">Annual Income</label>
+            <select
+              name="income"
+              id="income"
+              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-indigo-600 focus:bg-white transition cursor-pointer"
+              value={form.income}
+              onChange={handleChange}
+            >
+              <option value="">Select income bracket</option>
+              <option value="No Income / Not Earning">No Income / Not Earning</option>
+              <option value="Below ₹1 Lakh">Below ₹1 Lakh</option>
+              <option value="₹1-3 Lakh">₹1-3 Lakh</option>
+              <option value="₹3-5 Lakh">₹3-5 Lakh</option>
+              <option value="₹5-10 Lakh">₹5-10 Lakh</option>
+              <option value="Above ₹10 Lakh">Above ₹10 Lakh</option>
+            </select>
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs rounded-lg transition shadow-xs cursor-pointer"
+        >
+          Save Profile
+        </button>
+      </form>
+
+      {/* Liked Schemes Section */}
+      <div className="mb-8">
+        <h2 className="text-xl font-bold text-slate-900 font-outfit mb-3 flex items-center gap-2">
+          <Heart className="w-5 h-5 text-pink-500 fill-pink-500" />
+          Saved Schemes ({likedDetails.length})
+        </h2>
+        {likedDetails.length ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {likedDetails.map((scheme) => (
+              <SchemeCard key={scheme.slug} scheme={scheme} />
+            ))}
+          </div>
+        ) : (
+          <div className="bg-white rounded-xl border border-slate-200 p-6 text-center shadow-2xs">
+            <p className="text-xs text-slate-500">No saved schemes yet. Click the heart icon on any scheme to bookmark it here.</p>
+          </div>
+        )}
+      </div>
+
+      {/* Recently Viewed Section */}
+      <div>
+        <h2 className="text-xl font-bold text-slate-900 font-outfit mb-3">
+          Recently Viewed ({recentDetails.length})
+        </h2>
+        {recentDetails.length ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {recentDetails.map((scheme) => (
+              <SchemeCard key={scheme.slug} scheme={scheme} />
+            ))}
+          </div>
+        ) : (
+          <div className="bg-white rounded-xl border border-slate-200 p-6 text-center shadow-2xs">
+            <p className="text-xs text-slate-500">No recently viewed schemes yet.</p>
+          </div>
+        )}
+      </div>
+    </div>
   );
 }

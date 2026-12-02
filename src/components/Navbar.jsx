@@ -6,55 +6,53 @@ export default function Navbar({ activeTab = "home", onTabChange }) {
   const navigate = useNavigate();
 
   return (
-    <header className="sticky top-0 z-50 glass-card border-b border-slate-800/80 bg-slate-950/80 backdrop-blur-xl">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-        {/* Left side: Back button and brand */}
-        <div className="flex items-center space-x-4">
-          {/* Back button */}
+    <header className="sticky top-0 z-50 bg-white border-b border-slate-200 shadow-2xs">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+        {/* Left: Brand */}
+        <div className="flex items-center space-x-3">
           <button
             onClick={() => navigate(-1)}
-            className="flex items-center text-slate-300 hover:text-white cursor-pointer"
-            aria-label="Go back"
+            className="flex items-center text-slate-500 hover:text-slate-800 bg-slate-100 px-2 py-1 rounded text-xs font-medium cursor-pointer"
+            aria-label="Back"
           >
-            <ChevronLeft className="w-5 h-5" />
-            <span className="ml-1 text-sm font-medium">Back</span>
+            <ChevronLeft className="w-4 h-4 mr-0.5" />
+            <span>Back</span>
           </button>
 
-          {/* Brand / Logo */}
-          <div className="flex flex-col">
-            <span className="font-bold text-xl tracking-tight text-white font-outfit">
+          <Link to="/" className="flex items-center gap-2">
+            <span className="font-bold text-base tracking-tight text-slate-900">
               Scheme Finder
             </span>
-            <span className="text-xs bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 font-semibold px-2 py-0.5 rounded-full flex items-center gap-1">
-              🇮🇳 India
+            <span className="text-[11px] bg-slate-100 text-slate-700 px-2 py-0.5 rounded font-medium border border-slate-200">
+              India
             </span>
-          </div>
+          </Link>
         </div>
 
-        {/* Center info */}
-        <p className="hidden sm:block text-xs text-slate-400 font-medium">
-          National Portal Index • 4,764 Schemes
+        {/* Center count */}
+        <p className="hidden md:block text-xs text-slate-500 font-medium">
+          4,764 Government Schemes
         </p>
 
-        {/* Navigation Tabs */}
-        <nav className="flex items-center space-x-1 bg-slate-900/60 p-1.5 rounded-xl border border-slate-800">
+        {/* Right: Navigation Links */}
+        <nav className="flex items-center space-x-1 text-xs sm:text-sm font-medium">
           <button
             onClick={() => onTabChange && onTabChange('home')}
-            className={`px-4 py-2 text-sm font-medium rounded-lg transition-all cursor-pointer ${
+            className={`px-3 py-1.5 rounded-md transition cursor-pointer ${
               activeTab === 'home'
-                ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-md shadow-indigo-500/20'
-                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'
+                ? 'bg-slate-900 text-white font-semibold'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
             }`}
           >
-            Home Search
+            Search
           </button>
 
           <Link
             to="/find-schemes"
-            className={`px-4 py-2 text-sm font-medium rounded-lg transition-all ${
+            className={`px-3 py-1.5 rounded-md transition ${
               activeTab === 'find-schemes'
-                ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-md shadow-indigo-500/20'
-                : 'bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-slate-100'
+                ? 'bg-slate-900 text-white font-semibold'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
             }`}
           >
             Find Schemes
@@ -62,9 +60,13 @@ export default function Navbar({ activeTab = "home", onTabChange }) {
 
           <Link
             to="/profile"
-            className="px-4 py-2 text-sm font-medium rounded-lg bg-gradient-to-r from-emerald-600 to-teal-500 text-white shadow-md shadow-emerald-500/20 hover:brightness-110 transition-all"
+            className={`px-3 py-1.5 rounded-md transition ${
+              activeTab === 'profile'
+                ? 'bg-slate-900 text-white font-semibold'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+            }`}
           >
-            Profile
+            Saved & Profile
           </Link>
         </nav>
       </div>

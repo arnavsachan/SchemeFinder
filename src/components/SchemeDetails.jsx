@@ -53,21 +53,24 @@ function stripMarkdown(md) {
     .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1') // [Text](url) -> Text
     .replace(/[*_~`#>+-]/g, ' ')             // remove markdown chars
     .replace(/\s+/g, ' ')                    // collapse whitespace
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    .replace(/[*_~`#>+-]/g, ' ')
+    .replace(/\s+/g, ' ')
     .trim();
 }
 
 function Collapsible({ title, children, defaultOpen = false }) {
   const [open, setOpen] = useState(defaultOpen);
   return (
-    <div className="glass-card rounded-2xl my-4">
+    <div className="border border-slate-200 rounded-xl mb-3 bg-white shadow-2xs overflow-hidden">
       <button
-        className="w-full flex justify-between items-center px-4 py-3 text-left font-medium text-white hover:bg-slate-800 transition cursor-pointer"
         onClick={() => setOpen(!open)}
+        className="w-full flex justify-between items-center px-4 py-3 bg-slate-50 hover:bg-slate-100/80 text-left font-semibold text-slate-800 text-xs sm:text-sm transition cursor-pointer"
       >
         <span>{title}</span>
-        {open ? <ChevronDown className="w-5 h-5" /> : <ChevronRight className="w-5 h-5" />}
+        {open ? <ChevronDown className="w-4 h-4 text-slate-500" /> : <ChevronRight className="w-4 h-4 text-slate-400" />}
       </button>
-      {open && <div className="px-4 pb-4 pt-2 text-slate-300">{children}</div>}
+      {open && <div className="p-4 bg-white border-t border-slate-100">{children}</div>}
     </div>
   );
 }
@@ -78,45 +81,37 @@ export default function SchemeDetails() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // AI widget states
+  const [likedSchemes, setLikedSchemes] = useLocalStorage('likedSchemes', []);
+  const [recentlyViewed, setRecentlyViewed] = useLocalStorage('recentlyViewed', []);
+
   const [explain, setExplain] = useState(null);
   const [explainLoading, setExplainLoading] = useState(false);
-
-  const [applyProfile, setApplyProfile] = useState({ age: '', income: '', state: '' });
+  const [applyProfile, setApplyProfile] = useState({
+    age: '',
+    income: '',
+    state: '',
+    occupation: '',
+    category: '',
+    gender: ''
+  });
   const [applyResult, setApplyResult] = useState(null);
   const [applyLoading, setApplyLoading] = useState(false);
-
   const [chatQuestion, setChatQuestion] = useState('');
   const [chatResponse, setChatResponse] = useState(null);
   const [chatLoading, setChatLoading] = useState(false);
 
-  // Persistence hooks
-  const [likedSchemes, setLikedSchemes] = useLocalStorage('likedSchemes', []);
-  const isLiked = likedSchemes.includes(slug);
-  const toggleLike = () => {
-    if (isLiked) {
-      setLikedSchemes(likedSchemes.filter(s => s !== slug));
-    } else {
-      setLikedSchemes([...likedSchemes, slug]);
-    }
-  };
-
-  const [recentlyViewed, setRecentlyViewed] = useLocalStorage('recentlyViewed', []);
-
-  // Fetch scheme details
   useEffect(() => {
     async function fetchScheme() {
       try {
+        setLoading(true);
         const res = await fetch(`/api/schemes/${slug}`);
-        if (!res.ok) throw new Error('Failed to load scheme');
+        if (!res.ok) throw new Error('Scheme not found');
         const data = await res.json();
         setScheme(data);
-        // Update recently viewed list
-        setRecentlyViewed(prev => {
-          const filtered = prev.filter(s => s !== slug);
-          const updated = [slug, ...filtered].slice(0, 10);
-          return updated;
-        });
+        if (data && data.slug) {
+          const list = recentlyViewed.filter(s => s !== data.slug);
+          setRecentlyViewed([data.slug, ...list]);
+        }
       } catch (e) {
         setError(e.message);
       } finally {
@@ -126,23 +121,23 @@ export default function SchemeDetails() {
     fetchScheme();
   }, [slug]);
 
-  // Clean up any active speech synthesis when leaving page
-  useEffect(() => {
-    return () => {
-      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-      }
-    };
-  }, []);
+  const isLiked = scheme && likedSchemes.includes(scheme.slug);
+  const toggleLike = () => {
+    if (!scheme) return;
+    if (isLiked) {
+      setLikedSchemes(likedSchemes.filter(s => s !== scheme.slug));
+    } else {
+      setLikedSchemes([...likedSchemes, scheme.slug]);
+    }
+  };
 
-  // Handlers for AI widgets
   const handleExplain = async () => {
     setExplainLoading(true);
     try {
       const res = await fetch('/api/ai/explain', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ slug, scheme })
+        body: JSON.stringify({ slug })
       });
       const data = await res.json();
       setExplain(data);
@@ -150,24 +145,6 @@ export default function SchemeDetails() {
       setExplain({ error: e.message });
     } finally {
       setExplainLoading(false);
-    }
-  };
-
-  const handleCanApply = async (e) => {
-    e.preventDefault();
-    setApplyLoading(true);
-    try {
-      const res = await fetch('/api/ai/can-i-apply', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ slug, profile: applyProfile })
-      });
-      const data = await res.json();
-      setApplyResult(data);
-    } catch (e) {
-      setApplyResult({ error: e.message });
-    } finally {
-      setApplyLoading(false);
     }
   };
 
@@ -191,14 +168,14 @@ export default function SchemeDetails() {
 
   if (loading) {
     return (
-      <div className="flex justify-center items-center h-64">
-        <Loader2 className="animate-spin w-12 h-12 text-indigo-400" />
+      <div className="flex justify-center items-center h-64 bg-slate-50">
+        <Loader2 className="animate-spin w-8 h-8 text-indigo-600" />
       </div>
     );
   }
 
   if (error) {
-    return <div className="text-red-400 p-4">Error: {error}</div>;
+    return <div className="text-red-600 p-8 text-center font-medium bg-slate-50 min-h-screen">Error: {error}</div>;
   }
 
   const getFirstUrl = () => {
@@ -208,64 +185,57 @@ export default function SchemeDetails() {
   };
 
   return (
-    <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-4">
-        <h1 className="text-3xl font-bold text-white font-outfit flex items-center space-x-3">
-          <span>{scheme.title || scheme.schemeName}</span>
-          <button
-            onClick={toggleLike}
-            className={`heart-btn ${isLiked ? 'liked' : ''} cursor-pointer`}
-            aria-label={isLiked ? 'Unlike' : 'Like'}
+    <div className="min-h-screen bg-slate-50 py-8">
+      <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-4">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 font-outfit flex items-center gap-3">
+            <span>{scheme.title || scheme.schemeName}</span>
+            <button
+              onClick={toggleLike}
+              className={`heart-btn ${isLiked ? 'liked' : ''} cursor-pointer`}
+              aria-label={isLiked ? 'Unlike' : 'Like'}
+            >
+              <Heart className="w-4 h-4" />
+            </button>
+          </h1>
+        </div>
+
+        {getFirstUrl() && (
+          <a
+            href={getFirstUrl()}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-block mb-6 px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-lg shadow-xs transition"
           >
-            <Heart className="w-5 h-5" />
-          </button>
-        </h1>
-      </div>
+            Apply on Official Portal ↗
+          </a>
+        )}
 
-      {/* Apply button */}
-      {getFirstUrl() && (
-        <a
-          href={getFirstUrl()}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-block mb-6 px-6 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold rounded-xl transition"
-        >
-          Apply Now
-        </a>
-      )}
-
-      {/* Tab navigation */}
-      <TabNavigation
-        scheme={scheme}
-        handleExplain={handleExplain}
-        explain={explain}
-        explainLoading={explainLoading}
-        handleChat={handleChat}
-        chatQuestion={chatQuestion}
-        setChatQuestion={setChatQuestion}
-        chatLoading={chatLoading}
-        chatResponse={chatResponse}
-      />
-    </section>
+        <TabNavigation
+          scheme={scheme}
+          handleExplain={handleExplain}
+          explain={explain}
+          explainLoading={explainLoading}
+          handleChat={handleChat}
+          chatQuestion={chatQuestion}
+          setChatQuestion={setChatQuestion}
+          chatLoading={chatLoading}
+          chatResponse={chatResponse}
+        />
+      </section>
+    </div>
   );
 }
 
-/**
- * Helper to transform third-person scheme eligibility text into natural,
- * direct second-person ("Are you...", "Do you...", "Is your...") Yes/No questions.
- */
 function rephraseCriterionToQuestion(rawText) {
   let text = rawText
-    .replace(/^(\d+\.|\*|-|\+)\s*/, '')       // remove leading bullets / numbers
-    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')   // strip links
-    .replace(/[*_`]/g, '')                     // strip markdown symbols
+    .replace(/^(\d+\.|\*|-|\+)\s*/, '')
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    .replace(/[*_`]/g, '')
     .replace(/&amp;/g, '&')
     .replace(/&gt;/g, '')
     .trim();
 
-  // 1. Check Age patterns
-  // e.g. "The age of the applicant must be at least 18 years." -> "Are you at least 18 years old?"
-  // e.g. "Age between 18 and 70 years" -> "Are you between 18 and 70 years old?"
   if (/age\s+(of\s+the\s+applicant\s+)?(must\s+be|should\s+be|is)\s+(at\s+least|above|minimum)\s+(\d+)/i.test(text)) {
     const ageMatch = text.match(/(\d+)\s*(years|yrs)?/i);
     if (ageMatch) return `Are you at least ${ageMatch[1]} years old?`;
@@ -279,8 +249,6 @@ function rephraseCriterionToQuestion(rawText) {
     if (m) return `Are you between ${m[1]} and ${m[2]} years of age?`;
   }
 
-  // 2. Gender & Caste conditions
-  // e.g. "If the applicant is a male, he must be from SC / ST category."
   if (/if\s+(the\s+applicant\s+is\s+a\s+)?male/i.test(text) && /sc\s*\/?\s*st/i.test(text)) {
     return 'If you are male, do you belong to the SC / ST category?';
   }
@@ -288,8 +256,6 @@ function rephraseCriterionToQuestion(rawText) {
     return 'Are you a female applicant as required by this scheme?';
   }
 
-  // 3. Enterprise / Business type
-  // e.g. "Finance is provided for Greenfield Enterprises."
   if (/greenfield\s+enterprise/i.test(text)) {
     return 'Is your business a new (Greenfield) enterprise rather than an existing one?';
   }
@@ -297,8 +263,6 @@ function rephraseCriterionToQuestion(rawText) {
     return 'Is your enterprise registered as an MSME / Small Business?';
   }
 
-  // 4. Default / Bank Account / Consent
-  // e.g. "The applicant must not be in default to any bank/financial institution."
   if (/not\s+be\s+in\s+default|not\s+a\s+defaulter/i.test(text)) {
     return 'Are you free from any loan default with a bank or financial institution?';
   }
@@ -306,7 +270,6 @@ function rephraseCriterionToQuestion(rawText) {
     return 'Do you hold an active bank account and consent to the annual premium auto-debit?';
   }
 
-  // 5. Nationality & Residency
   if (/indian\s+nationals?\s+(are|is)\s+not\s+eligible/i.test(text)) {
     return 'Are you a non-Indian national (e.g. from an eligible partner country)?';
   }
@@ -315,8 +278,6 @@ function rephraseCriterionToQuestion(rawText) {
     if (stateMatch) return `Are you a permanent resident of ${stateMatch[1].trim()}?`;
   }
 
-  // 6. Educational qualifications & Students
-  // e.g. "Law students who are pursuing a 3-year LLB course/5-year integrated LLB course."
   if (/^law\s+students?\s+who\s+are\s+pursuing/i.test(text)) {
     return text.replace(/^law\s+students?\s+who\s+are\s+pursuing/i, 'Are you currently pursuing').replace(/\.?$/, '?');
   }
@@ -333,8 +294,6 @@ function rephraseCriterionToQuestion(rawText) {
     return 'Are you fluent in the English language?';
   }
 
-  // 7. General modal transformations
-  // "The applicant must [verb]..." -> "Do you [verb]...?"
   if (/^(the\s+)?applicant\s+(must|should|ought\s+to)\s+be\s+/i.test(text)) {
     return text.replace(/^(the\s+)?applicant\s+(must|should|ought\s+to)\s+be\s+/i, 'Are you ').replace(/\.?$/, '?');
   }
@@ -348,55 +307,44 @@ function rephraseCriterionToQuestion(rawText) {
     return text.replace(/^(the\s+)?applicant\s+is\s+/i, 'Are you ').replace(/\.?$/, '?');
   }
 
-  // 8. General noun phrase conversions (e.g. "Candidates belonging to...")
   if (/^candidates?\s+(belonging\s+to|from)\s+/i.test(text)) {
     return text.replace(/^candidates?\s+(belonging\s+to|from)\s+/i, 'Do you belong to ').replace(/\.?$/, '?');
   }
 
-  // If already a clean question
   if (text.endsWith('?')) return text;
-
-  // Fallback: clean conversational question without awkward wrappers
   return `Do you satisfy: ${text.replace(/\.?$/, '')}?`;
 }
 
-/**
- * Helper to parse eligibility_md into individual actionable criteria questions.
- */
-function parseEligibilityCriteria(md, schemeTitle = '') {
-  if (!md || !md.trim()) {
+function parseEligibilityCriteria(eligibilityMd, schemeTitle) {
+  if (!eligibilityMd || !eligibilityMd.trim()) {
     return [
       {
-        id: 'c-0',
-        text: `Are you seeking benefits provided under ${schemeTitle || 'this scheme'} and eligible to apply?`,
-        raw: 'General scheme qualification.'
+        id: 'crit-1',
+        text: `Do you fulfill the basic target demographic requirements for "${schemeTitle || 'this scheme'}"?`,
+        raw: 'Basic citizen qualification requirements'
       }
     ];
   }
 
-  // Split by list bullets, numbered items, or line breaks
-  const rawLines = md
-    .split(/\n+/)
-    .map(line => line.trim())
-    .filter(line => {
-      if (!line) return false;
-      // Filter out markdown headers, notes headers, reservation headers, and horizontal rules
-      if (line.startsWith('#') || line.startsWith('---') || line.startsWith('>') || line.toLowerCase().startsWith('**note') || line.toLowerCase().startsWith('**reservation') || line.toLowerCase().startsWith('preference shall be')) return false;
-      return true;
+  const lines = eligibilityMd
+    .replace(/&amp;/g, '&')
+    .replace(/&gt;/g, '>')
+    .split(/\n|\r\n/)
+    .map(l => l.trim())
+    .filter(l => {
+      if (!l) return false;
+      if (/^#|^<br>|^---/i.test(l)) return false;
+      if (/^\*\*(eligibility|criteria|overview|note)/i.test(l)) return false;
+      const stripped = l.replace(/^(\d+\.|\*|-|\+)\s*/, '').trim();
+      return stripped.length > 10;
     });
 
-  // Clean and format items
   const criteria = [];
-  let index = 0;
+  let index = 1;
 
-  for (const line of rawLines) {
-    let clean = line
-      .replace(/^(\d+\.|\*|-|\+)\s*/, '')
-      .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
-      .replace(/[*_`]/g, '')
-      .trim();
-
-    if (clean.length < 10) continue;
+  for (const line of lines) {
+    const clean = line.replace(/^(\d+\.|\*|-|\+)\s*/, '').trim();
+    if (clean.length < 12) continue;
 
     const questionText = rephraseCriterionToQuestion(clean);
 
@@ -406,22 +354,20 @@ function parseEligibilityCriteria(md, schemeTitle = '') {
       raw: clean
     });
 
-    if (criteria.length >= 8) break; // Keep maximum 8 criteria for clean UX
+    if (criteria.length >= 8) break;
   }
 
-  // If no lines extracted, fallback
   if (criteria.length === 0) {
     criteria.push({
       id: 'crit-fallback',
-      text: `Do you satisfy the official criteria: "${stripMarkdown(md).substring(0, 160)}..."?`,
-      raw: stripMarkdown(md)
+      text: `Do you satisfy the official criteria: "${stripMarkdown(eligibilityMd).substring(0, 160)}..."?`,
+      raw: stripMarkdown(eligibilityMd)
     });
   }
 
   return criteria;
 }
 
-/** Rule-Based "Can I Apply?" Criteria Checker Component */
 function CriteriaEligibilityChecker({ scheme }) {
   const criteria = React.useMemo(() => {
     return parseEligibilityCriteria(scheme?.eligibility_md, scheme?.title);
@@ -432,13 +378,12 @@ function CriteriaEligibilityChecker({ scheme }) {
 
   const handleOptionChange = (criterionId, value) => {
     setAnswers(prev => ({ ...prev, [criterionId]: value }));
-    setEvaluation(null); // Reset evaluation on change
+    setEvaluation(null);
   };
 
   const handleCheck = (e) => {
     e.preventDefault();
 
-    // Check if all questions are answered
     const unanswered = criteria.filter(c => !answers[c.id]);
     if (unanswered.length > 0) {
       setEvaluation({
@@ -470,47 +415,47 @@ function CriteriaEligibilityChecker({ scheme }) {
   };
 
   return (
-    <form onSubmit={handleCheck} className="space-y-4 text-slate-200">
-      <p className="text-xs text-slate-400 mb-2">
-        Answer the official eligibility requirements below based on your personal profile:
+    <form onSubmit={handleCheck} className="space-y-4 text-slate-800">
+      <p className="text-xs text-slate-500 mb-2">
+        Answer the official eligibility requirements below based on your personal situation:
       </p>
 
-      <div className="space-y-3">
+      <div className="space-y-2.5">
         {criteria.map((c, idx) => (
           <div
             key={c.id}
-            className="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+            className="p-3 rounded-lg bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
           >
             <div className="flex items-start space-x-2.5 flex-1">
-              <span className="w-5 h-5 rounded-full bg-indigo-600/30 text-indigo-300 border border-indigo-500/40 text-[11px] font-bold flex items-center justify-center flex-shrink-0 mt-0.5">
+              <span className="w-5 h-5 rounded-full bg-indigo-100 text-indigo-700 text-[11px] font-bold flex items-center justify-center flex-shrink-0 mt-0.5">
                 {idx + 1}
               </span>
-              <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
+              <p className="text-xs sm:text-sm text-slate-800 leading-relaxed font-medium">
                 {c.text}
               </p>
             </div>
 
             <div className="flex items-center space-x-4 pl-7 sm:pl-0 flex-shrink-0">
-              <label className="inline-flex items-center space-x-1.5 cursor-pointer text-xs font-medium text-slate-300 hover:text-emerald-400">
+              <label className="inline-flex items-center space-x-1.5 cursor-pointer text-xs font-semibold text-slate-700 hover:text-emerald-600">
                 <input
                   type="radio"
                   name={c.id}
                   value="yes"
                   checked={answers[c.id] === 'yes'}
                   onChange={() => handleOptionChange(c.id, 'yes')}
-                  className="text-emerald-500 focus:ring-emerald-500 bg-slate-800 border-slate-700 w-4 h-4 cursor-pointer"
+                  className="text-emerald-600 focus:ring-emerald-500 w-4 h-4 cursor-pointer"
                 />
                 <span>Yes</span>
               </label>
 
-              <label className="inline-flex items-center space-x-1.5 cursor-pointer text-xs font-medium text-slate-300 hover:text-rose-400">
+              <label className="inline-flex items-center space-x-1.5 cursor-pointer text-xs font-semibold text-slate-700 hover:text-rose-600">
                 <input
                   type="radio"
                   name={c.id}
                   value="no"
                   checked={answers[c.id] === 'no'}
                   onChange={() => handleOptionChange(c.id, 'no')}
-                  className="text-rose-500 focus:ring-rose-500 bg-slate-800 border-slate-700 w-4 h-4 cursor-pointer"
+                  className="text-rose-600 focus:ring-rose-500 w-4 h-4 cursor-pointer"
                 />
                 <span>No</span>
               </label>
@@ -519,53 +464,51 @@ function CriteriaEligibilityChecker({ scheme }) {
         ))}
       </div>
 
-      <div className="flex items-center space-x-3 pt-2">
+      <div className="flex items-center gap-3 pt-2">
         <button
           type="submit"
-          className="px-5 py-2.5 bg-gradient-to-r from-indigo-600 to-purple-600 hover:brightness-110 text-white text-xs sm:text-sm font-semibold rounded-xl transition cursor-pointer shadow-md shadow-indigo-500/20"
+          className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-lg transition shadow-2xs cursor-pointer"
         >
-          Check Eligibility
+          Check Eligibility Result
         </button>
 
         {Object.keys(answers).length > 0 && (
           <button
             type="button"
             onClick={handleReset}
-            className="px-3.5 py-2 text-xs text-slate-400 hover:text-slate-200 bg-slate-800/80 hover:bg-slate-700/80 rounded-xl transition cursor-pointer"
+            className="text-xs text-slate-500 hover:text-slate-800 underline cursor-pointer"
           >
-            Reset
+            Clear answers
           </button>
         )}
       </div>
 
-      {evaluation?.error && (
-        <div className="p-3 bg-amber-500/10 border border-amber-500/30 rounded-xl text-amber-300 text-xs">
-          ⚠️ {evaluation.error}
-        </div>
-      )}
-
-      {evaluation && !evaluation.error && (
-        <div
-          className={`p-4 rounded-xl border text-sm animate-in fade-in duration-200 ${
-            evaluation.eligible
-              ? 'bg-emerald-950/60 border-emerald-500/40 text-emerald-200'
-              : 'bg-rose-950/60 border-rose-500/40 text-rose-200'
-          }`}
-        >
-          <div className="flex items-center space-x-2 font-bold mb-1.5">
-            <span>{evaluation.eligible ? '✅' : '❌'}</span>
-            <span>Status: {evaluation.eligible ? 'Eligible' : 'Not Eligible'}</span>
-          </div>
-          <p className="text-xs leading-relaxed">{evaluation.message}</p>
-
-          {evaluation.unmet?.length > 0 && (
-            <div className="mt-3 pt-2.5 border-t border-rose-800/50">
-              <p className="text-xs font-semibold text-rose-300 mb-1">Unmet Requirements:</p>
-              <ul className="list-disc list-inside space-y-1 text-xs text-rose-200/90">
-                {evaluation.unmet.map((item, idx) => (
-                  <li key={idx}>{item}</li>
-                ))}
-              </ul>
+      {evaluation && (
+        <div className={`p-4 rounded-xl border mt-4 ${
+          evaluation.error
+            ? 'bg-amber-50 border-amber-200 text-amber-900 text-xs font-medium'
+            : evaluation.eligible
+            ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+            : 'bg-rose-50 border-rose-200 text-rose-900'
+        }`}>
+          {evaluation.error ? (
+            <p>{evaluation.error}</p>
+          ) : (
+            <div>
+              <div className="flex items-center space-x-2 font-bold text-sm mb-1">
+                <span>{evaluation.eligible ? '✅ Eligible' : '❌ Not Eligible'}</span>
+              </div>
+              <p className="text-xs leading-relaxed">{evaluation.message}</p>
+              {evaluation.unmet && evaluation.unmet.length > 0 && (
+                <div className="mt-2.5 pt-2.5 border-t border-rose-200 text-xs">
+                  <span className="font-semibold block mb-1">Unmet criteria:</span>
+                  <ul className="list-disc list-inside space-y-1 text-slate-700">
+                    {evaluation.unmet.map((u, i) => (
+                      <li key={i}>{u}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -574,55 +517,62 @@ function CriteriaEligibilityChecker({ scheme }) {
   );
 }
 
-/** Tab navigation component with Read Aloud Text-to-Speech support */
-function TabNavigation({ scheme, handleExplain, explain, explainLoading, handleChat, chatQuestion, setChatQuestion, chatLoading, chatResponse }) {
+function TabNavigation({
+  scheme,
+  handleExplain,
+  explain,
+  explainLoading,
+  handleChat,
+  chatQuestion,
+  setChatQuestion,
+  chatLoading,
+  chatResponse
+}) {
+  const [active, setActive] = useState('overview');
+  const [isSpeaking, setIsSpeaking] = useState(false);
+  const speechSupported = typeof window !== 'undefined' && 'speechSynthesis' in window;
+
   const tabs = [
     { id: 'overview', label: 'Overview' },
     { id: 'eligibility', label: 'Eligibility' },
     { id: 'benefits', label: 'Benefits' },
     { id: 'application', label: 'Application Process' },
-    { id: 'documents', label: 'Documents' },
+    { id: 'documents', label: 'Documents' }
   ];
-  const [active, setActive] = useState('overview');
-  const [isSpeaking, setIsSpeaking] = useState(false);
-  const [speechSupported, setSpeechSupported] = useState(true);
 
-  // Check speech synthesis support on mount
-  useEffect(() => {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
-      setSpeechSupported(false);
-    }
-  }, []);
-
-  // Stop speech when switching tabs
   const handleTabSwitch = (tabId) => {
-    if (isSpeaking && typeof window !== 'undefined' && 'speechSynthesis' in window) {
+    if (isSpeaking && typeof window !== 'undefined') {
       window.speechSynthesis.cancel();
       setIsSpeaking(false);
     }
     setActive(tabId);
   };
 
-  // Get plain readable text for currently active tab
+  useEffect(() => {
+    return () => {
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    };
+  }, []);
+
   const getActiveTabText = () => {
-    if (!scheme) return '';
     switch (active) {
       case 'overview':
-        return stripMarkdown(scheme.detailed_description_md || scheme.brief_description || scheme.title || '');
+        return stripMarkdown(scheme.detailed_description_md || scheme.brief_description || '');
       case 'eligibility':
-        return stripMarkdown(scheme.eligibility_md || 'No eligibility details specified.');
+        return stripMarkdown(scheme.eligibility_md || '');
       case 'benefits':
-        return stripMarkdown(scheme.benefits_md || 'No benefits details specified.');
+        return stripMarkdown(scheme.benefits_md || '');
       case 'application':
-        return stripMarkdown(scheme.application_process_md || 'No application process details specified.');
+        return stripMarkdown(scheme.application_process_md || '');
       case 'documents':
-        return stripMarkdown(scheme.documents_md || 'No documents listed for this scheme.');
+        return stripMarkdown(scheme.documents_md || '');
       default:
         return '';
     }
   };
 
-  // Toggle Read Aloud
   const toggleSpeech = () => {
     if (!speechSupported || typeof window === 'undefined') return;
 
@@ -638,19 +588,9 @@ function TabNavigation({ scheme, handleExplain, explain, explainLoading, handleC
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(textToRead);
     utterance.rate = 0.95;
-    utterance.pitch = 1.0;
-
-    const voices = window.speechSynthesis.getVoices();
-    const naturalVoice = voices.find(v => (v.lang.includes('en-IN') || v.lang.includes('en-GB') || v.lang.includes('en-US')) && !v.name.includes('Google') && v.localService) ||
-                         voices.find(v => v.lang.includes('en'));
-    if (naturalVoice) {
-      utterance.voice = naturalVoice;
-    }
-
     utterance.onstart = () => setIsSpeaking(true);
     utterance.onend = () => setIsSpeaking(false);
     utterance.onerror = () => setIsSpeaking(false);
-
     window.speechSynthesis.speak(utterance);
   };
 
@@ -658,30 +598,30 @@ function TabNavigation({ scheme, handleExplain, explain, explainLoading, handleC
     switch (active) {
       case 'overview':
         return (
-          <div className="glass-card rounded-2xl p-6 text-slate-300">
+          <div className="bg-white rounded-xl p-6 border border-slate-200 shadow-2xs text-slate-700">
             {scheme.detailed_description_md && (
               <MarkdownRenderer markdown={scheme.detailed_description_md} />
             )}
-            <div className="mt-4 flex flex-wrap gap-2">
+            <div className="mt-4 flex flex-wrap gap-1.5">
               {scheme.categories && scheme.categories.map((cat) => (
-                <span key={cat} className="px-2.5 py-1 bg-indigo-600/30 text-indigo-300 border border-indigo-500/30 rounded-lg text-xs font-medium">
+                <span key={cat} className="px-2.5 py-1 bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-md text-xs font-semibold">
                   {cat}
                 </span>
               ))}
               {scheme.tags && scheme.tags.map((tag) => (
-                <span key={tag} className="px-2.5 py-1 bg-slate-800 text-slate-300 border border-slate-700 rounded-lg text-xs">
+                <span key={tag} className="px-2.5 py-1 bg-slate-50 text-slate-600 border border-slate-200 rounded-md text-xs">
                   {tag}
                 </span>
               ))}
             </div>
-            <div className="mt-8">
-              <Collapsible title="Explain Simply" defaultOpen={false}>
+            <div className="mt-6 space-y-2">
+              <Collapsible title="Explain Simply (AI Summary)" defaultOpen={false}>
                 {explainLoading ? (
-                  <Loader2 className="animate-spin w-6 h-6 text-indigo-400" />
+                  <Loader2 className="animate-spin w-5 h-5 text-indigo-600" />
                 ) : (
                   <div>
                     {explain && (
-                      <div className="text-slate-300">
+                      <div className="text-slate-700 text-xs sm:text-sm">
                         <p className="mb-2">{explain.summary?.whatIsIt}</p>
                         {explain.summary?.keyBenefits && (
                           <ul className="list-disc list-inside mb-2 space-y-1">
@@ -690,63 +630,103 @@ function TabNavigation({ scheme, handleExplain, explain, explainLoading, handleC
                         )}
                       </div>
                     )}
-                    <button onClick={handleExplain} className="mt-2 px-4 py-2 bg-indigo-500 hover:bg-indigo-400 text-white rounded cursor-pointer">
-                      Get Explanation
+                    <button onClick={handleExplain} className="mt-2 px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-lg transition cursor-pointer">
+                      Get AI Summary
                     </button>
                   </div>
                 )}
               </Collapsible>
 
-              <Collapsible title="Can I Apply?" defaultOpen={false}>
+              <Collapsible title="Can I Apply? (Rule-based Checker)" defaultOpen={false}>
                 <CriteriaEligibilityChecker scheme={scheme} />
               </Collapsible>
 
               <Collapsible title="Ask AI About This Scheme" defaultOpen={false}>
                 <form onSubmit={handleChat} className="flex flex-col space-y-2">
-                  <textarea rows={3} placeholder="Ask a question..." className="w-full glass-input px-3 py-2 rounded" value={chatQuestion} onChange={e => setChatQuestion(e.target.value)} required />
-                  <button type="submit" disabled={chatLoading} className="self-start px-4 py-2 bg-indigo-500 hover:bg-indigo-400 text-white rounded cursor-pointer">
-                    {chatLoading ? 'Sending…' : 'Send'}
+                  <textarea
+                    rows={3}
+                    placeholder="Ask a specific question about this scheme's documents, benefits, or age limits..."
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-indigo-600 focus:bg-white transition"
+                    value={chatQuestion}
+                    onChange={e => setChatQuestion(e.target.value)}
+                    required
+                  />
+                  <button
+                    type="submit"
+                    disabled={chatLoading}
+                    className="self-start px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-lg transition disabled:opacity-40 cursor-pointer"
+                  >
+                    {chatLoading ? 'Thinking…' : 'Ask Question'}
                   </button>
                 </form>
-                {chatResponse && <div className="text-slate-300 mt-2">{chatResponse.answer}</div>}
+                {chatResponse && (
+                  <div className="bg-slate-50 border border-slate-200 p-3.5 rounded-lg text-slate-800 text-xs sm:text-sm mt-3 leading-relaxed">
+                    {chatResponse.answer}
+                  </div>
+                )}
               </Collapsible>
             </div>
           </div>
         );
       case 'eligibility':
-        return <div className="glass-card rounded-2xl p-6 text-slate-300">{scheme.eligibility_md ? <MarkdownRenderer markdown={scheme.eligibility_md} /> : 'No information.'}</div>;
+        return (
+          <div className="bg-white rounded-xl p-6 border border-slate-200 shadow-2xs text-slate-700">
+            {scheme.eligibility_md ? <MarkdownRenderer markdown={scheme.eligibility_md} /> : 'No specific eligibility details recorded.'}
+          </div>
+        );
       case 'benefits':
-        return <div className="glass-card rounded-2xl p-6 text-slate-300">{scheme.benefits_md ? <MarkdownRenderer markdown={scheme.benefits_md} /> : 'No information.'}</div>;
+        return (
+          <div className="bg-white rounded-xl p-6 border border-slate-200 shadow-2xs text-slate-700">
+            {scheme.benefits_md ? <MarkdownRenderer markdown={scheme.benefits_md} /> : 'No specific benefits details recorded.'}
+          </div>
+        );
       case 'application':
-        return <div className="glass-card rounded-2xl p-6 text-slate-300">{scheme.application_process_md ? <MarkdownRenderer markdown={scheme.application_process_md} /> : 'No information.'}</div>;
+        return (
+          <div className="bg-white rounded-xl p-6 border border-slate-200 shadow-2xs text-slate-700">
+            {scheme.application_process_md ? <MarkdownRenderer markdown={scheme.application_process_md} /> : 'No application steps recorded.'}
+          </div>
+        );
       case 'documents':
-        return <div className="glass-card rounded-2xl p-6 text-slate-300">{scheme.documents_md ? <MarkdownRenderer markdown={scheme.documents_md} /> : 'No documents.'}</div>;
+        return (
+          <div className="bg-white rounded-xl p-6 border border-slate-200 shadow-2xs text-slate-700">
+            {scheme.documents_md ? <MarkdownRenderer markdown={scheme.documents_md} /> : 'No specific documents list recorded.'}
+          </div>
+        );
       default: return null;
     }
   };
 
   return (
-    <div className="mb-6">
+    <div className="mb-8">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
-        <nav className="flex space-x-2 overflow-x-auto pb-1">
+        <nav className="flex space-x-1.5 overflow-x-auto pb-1">
           {tabs.map(tab => (
             <button
               key={tab.id}
               onClick={() => handleTabSwitch(tab.id)}
-              className={`px-4 py-2 rounded-t-xl font-medium cursor-pointer transition ${active === tab.id ? 'bg-indigo-600 text-white shadow-md shadow-indigo-500/20' : 'bg-slate-800/80 text-slate-400 hover:text-slate-200'}`}
+              className={`px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium cursor-pointer transition ${
+                active === tab.id
+                  ? 'bg-indigo-600 text-white font-semibold shadow-2xs'
+                  : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+              }`}
             >
               {tab.label}
             </button>
           ))}
         </nav>
+
         {speechSupported && (
           <button
             onClick={toggleSpeech}
-            className={`inline-flex items-center space-x-2 px-4 py-2 rounded-xl text-xs font-semibold border transition-all duration-200 cursor-pointer ${isSpeaking ? 'bg-rose-500/20 border-rose-500/40 text-rose-300 animate-pulse' : 'glass-card bg-slate-900/80 border-slate-700/80 text-slate-200'}`}
+            className={`inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
+              isSpeaking
+                ? 'bg-rose-50 border-rose-300 text-rose-700 animate-pulse'
+                : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+            }`}
             title={isSpeaking ? 'Stop reading' : 'Read aloud'}
           >
-            {isSpeaking ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
-            <span>{isSpeaking ? 'Stop' : 'Read Aloud'}</span>
+            {isSpeaking ? <VolumeX className="w-3.5 h-3.5 text-rose-600" /> : <Volume2 className="w-3.5 h-3.5 text-slate-600" />}
+            <span>{isSpeaking ? 'Stop Reading' : 'Read Aloud'}</span>
           </button>
         )}
       </div>

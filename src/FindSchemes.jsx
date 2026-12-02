@@ -106,50 +106,68 @@ export default function FindSchemes() {
 
   console.log('Render: results length', results.length);
   return (
-    <section className="max-w-7xl mx-auto px-4 py-8">
-      <h1 className="text-3xl font-bold text-white mb-4 text-center">Find Schemes For Me</h1>
-      <div className="flex justify-center space-x-4 mb-6">
+    <div className="max-w-5xl mx-auto p-4 sm:p-6 lg:p-8 min-h-screen bg-slate-50 text-slate-900">
+      <div className="mb-6">
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 font-outfit mb-1">
+          Find Eligible Schemes
+        </h1>
+        <p className="text-xs sm:text-sm text-slate-600">
+          Answer a few quick questions to discover tailor-made central and state government benefits for you.
+        </p>
+      </div>
+
+      <div className="flex flex-wrap gap-2 mb-6">
         <button
           type="button"
           onClick={() => setUseSaved(true)}
-          className={`px-4 py-2 rounded ${useSaved ? 'bg-indigo-600 text-white' : 'bg-gray-600 text-gray-300'} hover:${useSaved ? 'bg-indigo-500' : 'bg-gray-500'} transition`}
+          className={`px-3.5 py-2 text-xs font-semibold rounded-lg border transition-all cursor-pointer ${
+            useSaved
+              ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
+              : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+          }`}
         >
-          Use my saved profile
+          Use saved profile
         </button>
         <button
           type="button"
           onClick={() => setUseSaved(false)}
-          className={`px-4 py-2 rounded ${!useSaved ? 'bg-indigo-600 text-white' : 'bg-gray-600 text-gray-300'} hover:${!useSaved ? 'bg-indigo-500' : 'bg-gray-500'} transition`}
+          className={`px-3.5 py-2 text-xs font-semibold rounded-lg border transition-all cursor-pointer ${
+            !useSaved
+              ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
+              : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+          }`}
         >
           Enter details manually
         </button>
         <button
           type="button"
           onClick={handleReset}
-          className="px-4 py-2 bg-slate-600 hover:bg-slate-500 text-white rounded"
+          className="px-3.5 py-2 text-xs font-semibold rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition cursor-pointer"
         >
           Reset
         </button>
       </div>
-      <form onSubmit={handleSubmit} className="glass-card p-6 space-y-4">
+
+      <form onSubmit={handleSubmit} className="bg-white rounded-xl border border-slate-200 p-6 shadow-2xs space-y-4 mb-8">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label htmlFor="age" className="block text-sm font-medium text-slate-300 mb-1">Age</label>
+            <label htmlFor="age" className="block text-xs font-semibold text-slate-700 mb-1">Age</label>
             <input
               type="number"
               name="age"
               id="age"
-              className="w-full glass-input px-3 py-2 rounded text-white bg-transparent"
+              placeholder="e.g. 28"
+              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-indigo-600 focus:bg-white transition"
               value={form.age}
               onChange={handleChange}
             />
           </div>
           <div>
-            <label htmlFor="gender" className="block text-sm font-medium text-slate-300 mb-1">Gender</label>
+            <label htmlFor="gender" className="block text-xs font-semibold text-slate-700 mb-1">Gender</label>
             <select
               name="gender"
               id="gender"
-              className="w-full glass-input px-3 py-2 rounded text-white bg-transparent"
+              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-indigo-600 focus:bg-white transition cursor-pointer"
               value={form.gender}
               onChange={handleChange}
             >
@@ -160,17 +178,16 @@ export default function FindSchemes() {
             </select>
           </div>
           <div>
-            <label htmlFor="state" className="block text-sm font-medium text-slate-300 mb-1">State</label>
+            <label htmlFor="state" className="block text-xs font-semibold text-slate-700 mb-1">State / Union Territory</label>
             <select
               name="state"
               id="state"
-              className="w-full glass-input px-3 py-2 rounded text-white bg-transparent"
+              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-indigo-600 focus:bg-white transition cursor-pointer"
               value={form.state}
               onChange={handleChange}
               required
             >
               <option value="">Select state</option>
-                <option value=""></option>
                 <option value="Andhra Pradesh">Andhra Pradesh</option>
                 <option value="Arunachal Pradesh">Arunachal Pradesh</option>
                 <option value="Assam">Assam</option>
@@ -200,57 +217,57 @@ export default function FindSchemes() {
                 <option value="Uttar Pradesh">Uttar Pradesh</option>
                 <option value="Uttarakhand">Uttarakhand</option>
                 <option value="West Bengal">West Bengal</option>
-                <option value="Andaman &amp; Nicobar Islands">Andaman &amp; Nicobar Islands</option>
+                <option value="Andaman and Nicobar Islands">Andaman and Nicobar Islands</option>
                 <option value="Chandigarh">Chandigarh</option>
-                <option value="Dadra &amp; Nagar Haveli &amp; Daman &amp; Diu">Dadra &amp; Nagar Haveli &amp; Daman &amp; Diu</option>
+                <option value="Dadra and Nagar Haveli and Daman and Diu">Dadra and Nagar Haveli and Daman and Diu</option>
+                <option value="Jammu and Kashmir">Jammu and Kashmir</option>
+                <option value="Ladakh">Ladakh</option>
                 <option value="Lakshadweep">Lakshadweep</option>
                 <option value="Puducherry">Puducherry</option>
-                <option value="Other">Other</option>
             </select>
           </div>
           <div>
-            <label htmlFor="category" className="block text-sm font-medium text-slate-300 mb-1">Category</label>
+            <label htmlFor="category" className="block text-xs font-semibold text-slate-700 mb-1">Caste / Social Category</label>
             <select
               name="category"
               id="category"
-              className="w-full glass-input px-3 py-2 rounded text-white bg-transparent"
+              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-indigo-600 focus:bg-white transition cursor-pointer"
               value={form.category}
               onChange={handleChange}
             >
               <option value="">Select category</option>
               <option value="General">General</option>
+              <option value="OBC">OBC</option>
               <option value="SC">SC</option>
               <option value="ST">ST</option>
-              <option value="OBC">OBC</option>
+              <option value="Minority">Minority</option>
               <option value="EWS">EWS</option>
-              <option value="Other">Other</option>
             </select>
           </div>
           <div>
-            <label htmlFor="occupation" className="block text-sm font-medium text-slate-300 mb-1">Occupation</label>
+            <label htmlFor="occupation" className="block text-xs font-semibold text-slate-700 mb-1">Current Occupation</label>
             <select
               name="occupation"
               id="occupation"
-              className="w-full glass-input px-3 py-2 rounded text-white bg-transparent"
+              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-indigo-600 focus:bg-white transition cursor-pointer"
               value={form.occupation}
               onChange={handleChange}
             >
               <option value="">Select occupation</option>
               <option value="Student">Student</option>
-              <option value="Salaried">Salaried</option>
-              <option value="Self-Employed/Business">Self‑Employed/Business</option>
               <option value="Farmer">Farmer</option>
+              <option value="Self-Employed/Business">Self-Employed / Business</option>
+              <option value="Salaried">Salaried (Private / Govt)</option>
               <option value="Unemployed">Unemployed</option>
-              <option value="Retired">Retired</option>
               <option value="Other">Other</option>
             </select>
           </div>
           <div>
-            <label htmlFor="income" className="block text-sm font-medium text-slate-300 mb-1">Annual Income</label>
+            <label htmlFor="income" className="block text-xs font-semibold text-slate-700 mb-1">Annual Family Income</label>
             <select
               name="income"
               id="income"
-              className="w-full glass-input px-3 py-2 rounded text-white bg-transparent"
+              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-indigo-600 focus:bg-white transition cursor-pointer"
               value={form.income}
               onChange={handleChange}
             >
@@ -266,57 +283,54 @@ export default function FindSchemes() {
         </div>
       <button
         type="submit"
-        className="w-full px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded disabled:opacity-50"
+        className="w-full px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm rounded-lg disabled:opacity-40 transition shadow-xs cursor-pointer"
         disabled={!isFormValid || loading}
       >
-        {loading ? 'Searching…' : 'Find Schemes'}
+        {loading ? 'Analyzing Eligibility...' : 'Find Matching Schemes'}
       </button>
-      {validationMessage && !loading && (
-        <p className="text-red-400 mt-2">{validationMessage}</p>
-      )}
-      {error && !loading && (
-        <p className="text-red-400 mt-2">{error}</p>
-      )}
       </form>
 
-    {/* Render matched schemes if any */}
-    {results.length > 0 && (
-      <div className="mt-8">
-        <h2 className="text-2xl font-semibold text-white mb-4">Matched Schemes</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {results.slice(0, visibleCount).map((item) => {
-            const scheme = item?.scheme || item;
-            if (!scheme || !scheme.slug) return null;
-            const matchScore = item.matchScore ?? item.scheme?.matchScore;
-            const rationale = item.rationale ?? item.scheme?.rationale;
-            return (
-                <div
-                  key={scheme.slug}
-                  className="relative glass-card p-4 cursor-pointer hover:bg-slate-800 transition"
-                  onClick={() => navigate(`/scheme/${scheme.slug}`)}
-                >
-                  <SchemeCard scheme={scheme} matchScore={matchScore} />
-                </div>
-            );
-          })}
+      {validationMessage && !loading && (
+        <p className="text-red-600 text-sm mb-4 font-medium">{validationMessage}</p>
+      )}
+      {error && !loading && (
+        <p className="text-red-600 text-sm mb-4 font-medium">{error}</p>
+      )}
+
+      {/* Render matched schemes if any */}
+      {results.length > 0 && (
+        <div className="mt-8">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-xl sm:text-2xl font-bold text-slate-900 font-outfit">
+              Matched Schemes ({results.length})
+            </h2>
+            <span className="text-xs text-slate-500 font-medium">Sorted by highest match score</span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {results.slice(0, visibleCount).map((item) => {
+              const scheme = item?.scheme || item;
+              if (!scheme || !scheme.slug) return null;
+              const matchScore = item.matchScore ?? item.scheme?.matchScore;
+              return (
+                <SchemeCard key={scheme.slug} scheme={scheme} matchScore={matchScore} />
+              );
+            })}
+          </div>
+
+          {visibleCount < results.length && (
+            <div className="text-center mt-8">
+              <button
+                type="button"
+                onClick={() => setVisibleCount((prev) => prev + 12)}
+                className="px-6 py-2.5 bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 font-semibold text-xs rounded-lg transition shadow-2xs cursor-pointer"
+              >
+                Load More Schemes ({results.length - visibleCount} remaining)
+              </button>
+            </div>
+          )}
         </div>
-      </div>
-    )}
-    {results.length > visibleCount && (
-      <div className="flex justify-center mt-6">
-        <button
-          type="button"
-          className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded"
-          onClick={() => setVisibleCount(prev => prev + 12)}
-        >
-          Load More
-        </button>
-      </div>
-    )}
-    {/* No results message */}
-    {results.length === 0 && !loading && !error && (
-      <p className="text-slate-400 mt-4">No schemes matched your criteria.</p>
-    )}
-    </section>
+      )}
+    </div>
   );
 }

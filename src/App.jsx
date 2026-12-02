@@ -26,17 +26,19 @@ function AppContent() {
   };
 
   return (
-    <>
+    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col selection:bg-indigo-600 selection:text-white">
       <Navbar activeTab={activeTab} onTabChange={handleTabChange} />
-      <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/scheme/:slug" element={<SchemeDetails />} />
-        <Route path="/profile" element={<Profile />} />
-        <Route path="/find-schemes" element={<FindSchemes />} />
-        <Route path="*" element={<HomePage />} />
-      </Routes>
+      <main className="flex-1 w-full bg-slate-50">
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/scheme/:slug" element={<SchemeDetails />} />
+          <Route path="/profile" element={<Profile />} />
+          <Route path="/find-schemes" element={<FindSchemes />} />
+          <Route path="*" element={<HomePage />} />
+        </Routes>
+      </main>
       <FloatingChatAssistant />
-    </>
+    </div>
   );
 }
 
